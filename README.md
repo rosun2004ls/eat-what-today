@@ -1,6 +1,10 @@
-﻿# 今天吃什么
+﻿# 今天吃什么 · Eat What Today
 
-**[▶ 在线预览（GitHub Pages）](https://rosun2004ls.github.io/web/)** · [仓库地址](https://github.com/rosun2004ls/web)
+**[▶ 在线预览（GitHub Pages）](https://rosun2004ls.github.io/eat-what-today/)** · [仓库地址](https://github.com/rosun2004ls/eat-what-today)
+
+点一下，随机抽一道菜。共 374 道半小时内能做完的家常菜，附食材清单和做法，专治「今天吃什么」这个每日难题。
+
+纯静态单页：无图片、无网络请求、断网可用，电脑和手机自适应；另有 Android APK 版本。
 
 直接用浏览器打开 index.html 即可离线使用。页面内嵌 10 类、374 道文字菜谱，无图片。
 
