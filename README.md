@@ -7,3 +7,17 @@
 数据取自 [Anduin2017/HowToCook](https://github.com/Anduin2017/HowToCook/tree/060a7433067336951686c23c9c9c0cf0bc87a32b/dishes)（Unlicense），排除了模板和图片。
 
 使用 Node.js 22 运行 npm test 可检查菜谱数据和示例模块。
+
+## 打包成 Android APK
+
+`android-build/` 是一个极简 WebView 壳工程：单 Activity 加载 `assets/index.html`，锁竖屏、状态栏同色、不申请网络权限。
+
+依赖 Android SDK build-tools 29.0.2、platforms/android-26 与 JDK 8（无需 Gradle / Android Studio）：
+
+```powershell
+pwsh -File android-build/build.ps1
+```
+
+脚本会自动把根目录的 `index.html` 同步进 assets，依次执行 aapt2 → javac → d8 → zipalign → apksigner，产物为根目录的 `今天吃什么.apk`（约 0.27 MB）。
+
+`android-build/eatwhat.keystore` 是自签密钥（口令 `eatwhat123`），已被 .gitignore 排除，请自行备份：丢失后无法再用同一包名覆盖安装。
