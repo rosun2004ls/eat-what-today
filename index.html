@@ -2,6 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f6f4ef" />
 <title>今天吃什么</title>
 <style>
   :root {
@@ -20,12 +22,14 @@
     color: var(--ink);
     font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
     -webkit-font-smoothing: antialiased;
-    padding: 56px 32px 80px;
+    padding: clamp(22px, 5vw, 56px) clamp(16px, 4vw, 32px) clamp(40px, 8vw, 80px);
+    -webkit-text-size-adjust: 100%;
+    overflow-wrap: break-word;
   }
   .wrap { max-width: 980px; margin: 0 auto; }
 
-  .head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 6px; }
-  h1 { font-size: 30px; margin: 0; letter-spacing: -0.5px; }
+  .head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 6px; }
+  h1 { font-size: clamp(24px, 5vw, 30px); margin: 0; letter-spacing: -0.5px; }
   .sub { color: var(--muted); font-size: 13px; }
   .lead { color: var(--muted); font-size: 14px; margin: 0 0 26px; }
 
@@ -45,12 +49,12 @@
 
   .card {
     background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-    padding: 30px 32px 28px; box-shadow: 0 6px 24px rgba(80, 60, 40, .05);
+    padding: clamp(20px, 4vw, 32px); box-shadow: 0 6px 24px rgba(80, 60, 40, .05);
   }
   .card[hidden] { display: none; }
 
   .title-row { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
-  h2 { font-size: 26px; margin: 0; letter-spacing: -0.3px; }
+  h2 { font-size: clamp(21px, 4.6vw, 26px); margin: 0; letter-spacing: -0.3px; }
   .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
   .chip {
     font-size: 12px; color: #6b6259; background: #f4f1eb;
@@ -59,7 +63,7 @@
   .chip.hot { color: var(--accent); background: var(--accent-soft); border-color: #f6d9cf; }
   .intro { color: #5c544c; font-size: 14px; line-height: 1.75; margin: 14px 0 22px; }
 
-  .cols { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 34px; }
+  .cols { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(22px, 4vw, 34px); }
   .col h3 {
     font-size: 12px; letter-spacing: 1.6px; color: var(--muted);
     margin: 0 0 12px; font-weight: 600; text-transform: uppercase;
@@ -94,6 +98,42 @@
   .empty { color: var(--muted); font-size: 14px; }
   footer { margin-top: 34px; font-size: 12px; color: #a9a199; line-height: 1.8; }
   footer a { color: #a9a199; }
+
+  /* ===== 手机 / 窄屏 ===== */
+  @media (max-width: 860px) {
+    /* 抽菜按钮吸顶，滚到做法也能随时换一道 */
+    .bar {
+      position: sticky; top: 0; z-index: 10;
+      flex-direction: column; align-items: stretch; gap: 6px;
+      background: rgba(246, 244, 239, .94);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      padding: 12px 0 10px; margin: 0 0 16px;
+    }
+    button.roll { width: 100%; padding: 15px 24px; }
+    .count { text-align: center; font-size: 12px; }
+
+    /* 两栏改为上下堆叠：先看买什么，再看怎么做 */
+    .cols { grid-template-columns: 1fr; gap: 24px; }
+    .title-row { align-items: flex-start; flex-direction: column; gap: 10px; }
+    .chips { margin-bottom: 0; }
+    .intro { margin: 12px 0 18px; }
+
+    ul.buy li { padding: 9px 0 9px 22px; }
+    ul.buy li::before { top: 15px; }
+    ol.cook li { padding-bottom: 14px; }
+    .tips { margin-top: 20px; padding-top: 16px; }
+    footer { margin-top: 26px; }
+  }
+
+  @media (max-width: 400px) {
+    .chips { gap: 6px; }
+    .chip { font-size: 11px; padding: 3px 8px; }
+  }
+
+  @media (min-width: 861px) {
+    .cols { align-items: start; }
+  }
 </style>
 </head>
 <body>
