@@ -133,6 +133,12 @@
   #list button {display:grid;grid-template-columns:1fr auto;gap:6px;text-align:left;padding:18px;border:1px solid var(--line);border-radius:12px;background:white;font-weight:600}
   #list small {grid-column:1/-1;font-weight:400;color:#806b59}
   #list button::after {content:'›';color:var(--accent)}
+  #count {scroll-margin-top:20px}
+  #pager:not([hidden]) {display:flex;justify-content:center;align-items:center;gap:8px;margin-top:24px}
+  #pager > * {background:white;border:1px solid var(--line);border-radius:10px;color:inherit;font:inherit;font-size:14px;padding:0 10px;height:42px;cursor:pointer}
+  #pager select {color:var(--accent);font-weight:600}
+  #pager button:disabled {opacity:.45;cursor:default}
+  #pager button:enabled:hover {border-color:var(--accent)}
   #list button:hover,#filters button:hover,.back:hover {border-color:var(--accent)}
   dialog.card {color:inherit;width:min(960px,94vw);max-width:94vw;max-height:90dvh;overscroll-behavior:contain;padding-top:0;overflow-wrap:anywhere}
   dialog::backdrop {background:#29221970}
@@ -162,8 +168,13 @@
   </div>
   <h2>菜谱分类</h2>
   <div id="filters" role="group" aria-label="菜谱分类"></div>
-  <div id="count" role="status" class="count"></div>
+  <div id="count" role="status" class="count" tabindex="-1"></div>
   <div id="list"></div>
+  <nav id="pager" aria-label="菜谱分页" hidden>
+    <button id="prev">上一页</button>
+    <select id="page" aria-label="跳转到指定页"></select>
+    <button id="next">下一页</button>
+  </nav>
   <dialog class="card" id="card" aria-labelledby="d-name">
     <div class="toolbar">
       <button class="back" id="close" autofocus>‹ 返回菜谱</button>
@@ -17099,6 +17110,7 @@ const $ = id => document.getElementById(id);
 const categories = ['全部', ...new Set(DISHES.map(d => d.cat))];
 let category = '全部';
 let results = [];
+const PAGE_SIZE = 12;
 let current;
 
 function element(tag, text) {
@@ -17114,14 +17126,33 @@ function browse() {
   for (const button of $('filters').children) {
     button.setAttribute('aria-pressed', button.value === category);
   }
-  $('count').textContent = results.length ? category + ' · ' + results.length + ' 道' : '没有匹配的菜谱，试试其他菜名或分类。';
   $('roll').disabled = !results.length;
-  $('list').replaceChildren(...results.map(d => {
+  const pages = Math.ceil(results.length / PAGE_SIZE);
+  $('pager').hidden = pages <= 1;
+  $('page').replaceChildren(...Array.from({length: pages}, (_, i) =>
+    new Option(`第 ${i + 1} / ${pages} 页`, i + 1)));
+  showPage(1);
+}
+
+function showPage(page, scroll = false) {
+  const start = (page - 1) * PAGE_SIZE;
+  const end = Math.min(start + PAGE_SIZE, results.length);
+  $('page').value = page;
+  $('prev').disabled = page === 1;
+  $('next').disabled = end === results.length;
+  $('count').textContent = results.length
+    ? `${category} · 共 ${results.length} 道 · 当前第 ${start + 1}–${end} 道`
+    : '没有匹配的菜谱，试试其他菜名或分类。';
+  $('list').replaceChildren(...results.slice(start, end).map(d => {
     const button = element('button', d.name);
     button.prepend(element('small', d.cat));
     button.onclick = () => render(d);
     return button;
   }));
+  if (scroll) {
+    $('count').focus({preventScroll:true});
+    $('count').scrollIntoView();
+  }
 }
 
 function render(d) {
@@ -17155,6 +17186,9 @@ for (const cat of categories) {
   $('filters').append(button);
 }
 $('search').oninput = browse;
+$('prev').onclick = () => showPage(Number($('page').value) - 1, true);
+$('next').onclick = () => showPage(Number($('page').value) + 1, true);
+$('page').onchange = () => showPage(Number($('page').value), true);
 $('close').onclick = () => $('card').close();
 $('roll').onclick = $('again').onclick = roll;
 document.addEventListener('keydown', e => {
